@@ -1,40 +1,76 @@
 # MyTravelHelper
 
-Nhập đánh giá hoặc yêu cầu du lịch bằng tiếng Anh. Giao diện tiếng Việt. Tất cả dự đoán chạy bằng PyTorch CPU trên máy đang chạy ứng dụng. Lần đầu cần internet để tải khoảng 860 MB trọng số. Dự trù 3–4 GB đĩa trống cho môi trường và cache.
+MyTravelHelper phân tích đánh giá chuyến đi và yêu cầu du lịch bằng tiếng Anh qua giao diện Streamlit tiếng Việt. Ứng dụng dùng các mô hình Hugging Face chạy bằng PyTorch CPU.
 
-| File | Vai trò |
+**Ứng dụng trực tuyến**  
+[https://mytravelapper-nguyenminhcuong-25127286.streamlit.app](https://mytravelapper-nguyenminhcuong-25127286.streamlit.app)
+
+**Repository GitHub**  
+[https://github.com/NguyenMinhCuong1412/MyTravelHelper](https://github.com/NguyenMinhCuong1412/MyTravelHelper)
+
+## Chức năng
+
+- Phân loại cảm xúc chung của đánh giá thành tích cực, trung tính hoặc tiêu cực.
+- Phân tích cảm xúc theo khía cạnh giá cả, dịch vụ, phòng và đồ ăn.
+- Phát hiện các chủ đề được nhắc đến trong đánh giá.
+- Phân loại ý định trong yêu cầu du lịch.
+- Nhận diện địa danh bằng mô hình NER và cụm thời gian bằng quy tắc.
+
+Ứng dụng minh họa bằng văn bản tiếng Anh. Các mô hình và bộ quy tắc hiện tại được chọn cho tiếng Anh.
+
+## Kiến trúc và mô hình
+
+|Chức năng|Mô hình hoặc phương pháp|
 |---|---|
-| MyTravelHelper.ipynb | 6 yêu cầu cơ bản và 4 yêu cầu nâng cao, mỗi yêu cầu một cell |
-| app.py | Giao diện Streamlit |
-| analysis_nlp.py | Ba pipeline, tách khía cạnh và nhận diện thời gian |
-| requirements.txt | Các gói để chạy ứng dụng trên Windows x64 hoặc Linux x64 |
+|Cảm xúc chung và theo khía cạnh|`cardiffnlp/twitter-roberta-base-sentiment-latest`|
+|Ý định và phát hiện chủ đề|`typeform/mobilebert-uncased-mnli`|
+|Địa danh|`dslim/distilbert-NER`|
+|Cụm thời gian|Quy tắc biểu thức chính quy trong `analysis_nlp.py`|
 
-## Chạy trên Windows
+Giao diện nằm trong `app.py`. Các pipeline và hàm phân tích nằm trong `analysis_nlp.py`. Notebook mô tả yêu cầu, kiến trúc, lựa chọn mô hình, kiểm thử và triển khai.
 
-1. Giải nén ZIP. Trong File Explorer, mở thư mục chứa `app.py`. Gõ `powershell` vào thanh địa chỉ rồi nhấn Enter.
-2. Chạy `py -3.12 --version`. Nếu chưa có Python 3.12, cài bản Windows x64 từ python.org, chọn thêm Python Launcher rồi mở lại PowerShell.
-3. Chạy lần lượt từng dòng bên dưới. Dùng trực tiếp Python của môi trường ảo để tránh lỗi chính sách kích hoạt PowerShell.
+## Cấu trúc file
 
-```powershell
+|File|Nội dung|
+|---|---|
+|`MyTravelHelper.ipynb`|Notebook gồm 6 yêu cầu cơ bản và 4 yêu cầu nâng cao, mỗi yêu cầu nằm trong một cell riêng|
+|`app.py`|Giao diện Streamlit|
+|`analysis_nlp.py`|Tải mô hình, phân tích cảm xúc, khía cạnh, chủ đề, ý định và thực thể|
+|`requirements.txt`|Các thư viện cần thiết để chạy ứng dụng|
+|`README.md`|Hướng dẫn sử dụng và thông tin triển khai|
+
+## Chạy ứng dụng trên Windows
+
+Cần Python 3.12 và kết nối Internet cho lần đầu cài thư viện, tải mô hình. Các mô hình có tổng dung lượng khoảng 860 MB. Nên để trống khoảng 3–4 GB cho môi trường Python và cache.
+
+Mở PowerShell tại thư mục có `app.py`, rồi chạy:
+
+```
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-4. Mở địa chỉ Local URL trong terminal. Chọn **Đánh giá chuyến đi**, giữ ví dụ và bấm **Phân tích**. Kiểm tra bốn khía cạnh. Chọn **Yêu cầu du lịch**, chạy ví dụ rồi kiểm tra Paris và next Friday. Nhấn Ctrl+C trong terminal để dừng.
-5. Để chạy notebook trong cùng thư mục, dùng các lệnh dưới. Trong JupyterLab, mở notebook, chọn kernel **MyTravelHelper** rồi chọn **Run → Run All Cells**. Cell tìm model cần internet. Những cell suy luận có thể chạy từ cache sau lần tải đầu tiên.
+Mở địa chỉ **Local URL** hiện trong PowerShell. Chọn **Đánh giá chuyến đi** hoặc **Yêu cầu du lịch**, nhập văn bản tiếng Anh rồi bấm **Phân tích**. Giữ PowerShell mở trong lúc sử dụng ứng dụng. Nhấn `Ctrl+C` trong PowerShell để dừng.
 
-```powershell
+## Chạy notebook
+
+Trong PowerShell tại thư mục dự án, cài và khởi động JupyterLab:
+
+```
 .\.venv\Scripts\python.exe -m pip install jupyterlab ipykernel
 .\.venv\Scripts\python.exe -m ipykernel install --user --name mytravelhelper --display-name MyTravelHelper
 .\.venv\Scripts\python.exe -m jupyterlab
 ```
 
-## Đưa lên Streamlit Community Cloud và hoàn tất cell 10
+Trong JupyterLab, mở `MyTravelHelper.ipynb`, chọn kernel **MyTravelHelper**, rồi chọn **Run → Run All Cells**. Cell tìm mô hình cần kết nối Internet. Sau khi mô hình đã tải, các cell suy luận có thể dùng lại cache.
 
-1. Đăng nhập GitHub, chọn **New repository**, đặt tên **mytravelhelper**, chọn quyền truy cập phù hợp rồi **Create repository**.
-2. Chọn **uploading an existing file** (hoặc **Add file → Upload files**). Tải các file đã giải nén trong bảng trên và README lên ngay ở gốc repository. Chọn **Commit changes**. Mở repo để kiểm tra nhìn thấy ngay app.py và requirements.txt. Không đưa ZIP, .venv hoặc cache mô hình vào repo.
-3. Đăng nhập https://share.streamlit.io bằng tài khoản của mình, kết nối GitHub và cấp quyền cho repository vừa tạo.
-4. Chọn **Create app → Deploy a public app from GitHub** hoặc tùy chọn triển khai từ repo có sẵn. Chọn repo, nhánh chứa code (thường là main), main file path là **app.py**, trong **Advanced settings** chọn Python **3.12**. Bấm **Deploy**. Nếu repo riêng tư, cấp quyền đọc đúng repo trong phần kết nối GitHub.
-5. Đợi trang MyTravelHelper hiện ra. Chạy cả hai ví dụ như bước 4 ở trên. Nếu build lỗi, mở **Manage app → Logs**, kiểm tra đúng phiên bản Python, đường dẫn file và phiên bản torch có hậu tố +cpu. Lần đầu phân tích cần thời gian tải trọng số.
-6. Sao chép URL ứng dụng có đuôi .streamlit.app. Mở bằng cửa sổ riêng tư để kiểm tra quyền của người chấm. Mở notebook, nhấp đúp cell 10, thay dòng trạng thái bằng liên kết Markdown đến URL thực, nhấn Shift+Enter rồi Ctrl+S. Cập nhật notebook trong repo và ZIP nộp bài.
+## Kiểm thử và triển khai
+
+Notebook đã chạy các bước tải mô hình, tìm kiếm mô hình trên Hugging Face Hub, kiểm tra từng pipeline, thử giao diện ở hai chế độ, kiểm tra ô nhập rỗng, phân tích cảm xúc theo khía cạnh, phân loại ý định, trích xuất thực thể và phát hiện chủ đề.
+
+Ứng dụng đã được triển khai trên Streamlit Community Cloud. URL triển khai được ghi tại cell 10 của notebook. Khi cập nhật mã nguồn trên GitHub, Streamlit Community Cloud sẽ lấy phiên bản mới từ repository.
+
+## File nộp bài
+
+Nộp notebook `MyTravelHelper.ipynb`, các file Python `app.py` và `analysis_nlp.py`, cùng `requirements.txt`. Không đưa thư mục `.venv`, cache mô hình hoặc file mô hình tải về vào bộ nộp.
